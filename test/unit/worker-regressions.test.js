@@ -165,15 +165,19 @@ describe('Worker regression coverage', () => {
     expect(barePlatform.headers.get('Location')).toBe('https://github.com/xixu-me/Xget');
   });
 
-  it('rejects Docker requests that do not use a /cr/ prefix', async () => {
+  it('routes a Docker Engine mirror request to Docker Hub', async () => {
+    const upstream = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'));
     const response = await worker.fetch(
       new Request('https://example.com/v2/library/nginx/manifests/latest'),
       {},
       executionContext
     );
 
-    expect(response.status).toBe(400);
-    expect(await response.text()).toContain('/cr/ prefix');
+    expect(response.status).toBe(200);
+    expect(upstream).toHaveBeenCalledWith(
+      'https://registry-1.docker.io/v2/library/nginx/manifests/latest',
+      expect.anything()
+    );
   });
 
   it('rejects disallowed CORS preflight methods before proxying upstream', async () => {

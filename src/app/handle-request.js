@@ -80,7 +80,7 @@ export async function handleRequest(request, env, ctx) {
           validation.status || 400
         );
       } else {
-        const normalizedPath = normalizeEffectivePath(url, isDocker);
+        const normalizedPath = normalizeEffectivePath(url, isDocker, request.method);
         let effectivePath = url.pathname;
 
         if ('response' in normalizedPath) {

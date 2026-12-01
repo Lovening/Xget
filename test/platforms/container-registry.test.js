@@ -195,9 +195,10 @@ describe('Container Registry Support', () => {
   });
 
   describe('Container Registry Error Handling', () => {
-    it('should reject non-cr prefixed Docker requests', async () => {
+    it('should reject uploads through the unprefixed mirror route', async () => {
       const response = await SELF.fetch(
-        'https://example.com/v2/nginxinc/nginx-unprivileged/manifests/latest'
+        'https://example.com/v2/nginxinc/nginx-unprivileged/blobs/uploads/',
+        { method: 'POST' }
       );
 
       expect(response.status).toBe(400);

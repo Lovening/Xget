@@ -36,9 +36,10 @@ export function createHomepageRedirect() {
  * Normalizes request paths before platform routing.
  * @param {URL} url
  * @param {boolean} isDocker
+ * @param {string} [method]
  * @returns {{ effectivePath: string } | { response: Response }} Normalized path or an early error response.
  */
-export function normalizeEffectivePath(url, isDocker) {
+export function normalizeEffectivePath(url, isDocker, method = 'GET') {
   let effectivePath = url.pathname;
 
   if (!isDocker) {
@@ -50,6 +51,11 @@ export function normalizeEffectivePath(url, isDocker) {
     !url.pathname.startsWith('/v2/cr/') &&
     url.pathname !== '/v2/auth'
   ) {
+    // Docker Engine sends unprefixed Registry v2 paths to its configured mirror.
+    if (url.pathname.startsWith('/v2/') && (method === 'GET' || method === 'HEAD')) {
+      return { effectivePath: `/cr/docker${url.pathname}` };
+    }
+
     return {
       response: createErrorResponse('container registry requests must use /cr/ prefix', 400)
     };

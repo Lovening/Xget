@@ -5,6 +5,10 @@ compatibility_date = "2024-10-22"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 
+[[routes]]
+pattern = "res.523325.best"
+custom_domain = true
+
 [placement]
 mode = "smart"
 
